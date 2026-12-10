@@ -1,0 +1,33 @@
+@model List<WorkRowVm>
+@{
+    ViewData["Title"] = "Работы";
+}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Виды работ</h1>
+    <a class="btn btn-primary" asp-action="Create">+ Новый вид работы</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Видов работ пока нет.</div>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>Название</th><th>Специальность</th><th>Продолжительность</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Work.Name</td>
+                    <td>@row.SpecialtyName</td>
+                    <td>@TextHelpers.FormatDuration(row.Work.DurationMinutes)</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@row.Work.Id">Изменить</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@row.Work.Id">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

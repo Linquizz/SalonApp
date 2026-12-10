@@ -1,0 +1,10 @@
+@{
+    var tab = ViewData["Tab"] as string;
+}
+<h1 class="h3 mb-3">Настройки</h1>
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link @(tab == "notifications" ? "active" : "")" asp-controller="Settings" asp-action="Index">Уведомления</a></li>
+    <li class="nav-item"><a class="nav-link @(tab == "statuses" ? "active" : "")" asp-controller="Settings" asp-action="Statuses">Статусы</a></li>
+    <li class="nav-item"><a class="nav-link @(tab == "specialties" ? "active" : "")" asp-controller="Settings" asp-action="Specialties">Специальности</a></li>
+    <li class="nav-item"><a class="nav-link @(tab == "users" ? "active" : "")" asp-controller="Settings" asp-action="Users">Пользователи</a></li>
+</ul>

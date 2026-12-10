@@ -1,0 +1,57 @@
+@model AppointmentRowVm
+@{
+    var a = Model.Appointment;
+    var date = a.Start.ToString("yyyy-MM-dd");
+    var color = Model.IsCancelled ? "danger"
+              : Model.StatusName == "В работе" ? "warning"
+              : Model.StatusName == "Завершена" ? "success"
+              : "secondary";
+}
+<tr class="@(Model.IsCancelled ? "text-muted" : "")">
+    <td class="text-nowrap fw-semibold">@a.Start.ToString("HH:mm") – @a.End.ToString("HH:mm")</td>
+    <td>
+        <a asp-controller="Clients" asp-action="Details" asp-route-id="@a.ClientId">@Model.ClientName</a>
+        <div class="small text-muted">@Model.ClientPhone</div>
+    </td>
+    <td>@Model.MasterName</td>
+    <td>@Model.WorkName</td>
+    <td style="min-width: 170px">
+        <form asp-controller="Appointments" asp-action="SetStatus" method="post">
+            <input type="hidden" name="id" value="@a.Id" />
+            <input type="hidden" name="date" value="@date" />
+            <select name="statusId" class="form-select form-select-sm border-@color" onchange="this.form.submit()">
+                @foreach (var s in Model.Statuses)
+                {
+                    <option value="@s.Id" selected="@(s.Id == a.StatusId)">@s.Name</option>
+                }
+            </select>
+        </form>
+        @if (!string.IsNullOrEmpty(Model.NotificationInfo))
+        {
+            <div class="small text-muted mt-1">@Model.NotificationInfo</div>
+        }
+    </td>
+    <td class="text-end">
+        <div class="d-flex flex-wrap gap-1 justify-content-end">
+            <a class="btn btn-sm btn-outline-primary" asp-controller="Appointments" asp-action="Edit" asp-route-id="@a.Id">Открыть</a>
+
+            @if (Model.CanNotify)
+            {
+                <form asp-controller="Appointments" asp-action="SendNotification" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@a.Id" />
+                    <input type="hidden" name="date" value="@date" />
+                    @if (Model.HasTelegram)
+                    {
+                        <button type="submit" class="btn btn-sm btn-outline-info" title="Отправить уведомление клиенту в Telegram сейчас">Отправить в Telegram</button>
+                    }
+                    else
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="У клиента не подключён Telegram">Отправить в Telegram</button>
+                    }
+                </form>
+            }
+
+            <a class="btn btn-sm btn-outline-danger" asp-controller="Appointments" asp-action="Delete" asp-route-id="@a.Id" asp-route-returnDate="@date">Удалить</a>
+        </div>
+    </td>
+</tr>

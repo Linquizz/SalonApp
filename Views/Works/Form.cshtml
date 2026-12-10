@@ -1,0 +1,47 @@
+@model WorkType
+@{
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isNew ? "Новый вид работы" : "Редактирование вида работы";
+    var specialties = (List<Specialty>)ViewBag.Specialties;
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (!specialties.Any())
+{
+    <div class="alert alert-warning">
+        Справочник специальностей пуст. Сначала <a asp-controller="Settings" asp-action="Specialties">добавьте специальность</a>.
+    </div>
+}
+
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="card card-body" style="max-width: 640px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="SpecialtyId" class="form-label"></label>
+        <select asp-for="SpecialtyId" class="form-select">
+            <option value="">— выберите специальность —</option>
+            @foreach (var s in specialties)
+            {
+                <option value="@s.Id" selected="@(s.Id == Model.SpecialtyId)">@s.Name</option>
+            }
+        </select>
+        <div class="form-text">Выполнять эту работу смогут только мастера с этой специальностью.</div>
+        <span asp-validation-for="SpecialtyId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="DurationMinutes" class="form-label"></label>
+        <input type="number" id="DurationMinutes" name="DurationMinutes" class="form-control" min="5" max="600" step="5" value="@Model.DurationMinutes" />
+        <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+    </div>
+</form>

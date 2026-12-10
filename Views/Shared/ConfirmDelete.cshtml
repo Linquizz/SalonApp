@@ -1,0 +1,50 @@
+@model ConfirmDeleteVm
+@{
+    ViewData["Title"] = Model.Title;
+}
+<h1 class="h3 mb-3">@Model.Title</h1>
+
+<div class="card" style="max-width: 720px">
+    <div class="card-body">
+        <p class="mb-3">Вы собираетесь удалить: <strong>@Model.ObjectName</strong></p>
+
+        @if (!string.IsNullOrEmpty(Model.BlockReason))
+        {
+            <div class="alert alert-danger">
+                <strong>Удаление невозможно.</strong><br />@Model.BlockReason
+            </div>
+            <a class="btn btn-outline-secondary" href="@Model.CancelUrl">Назад</a>
+        }
+        else
+        {
+            if (Model.Warnings.Any())
+            {
+                <div class="alert alert-warning">
+                    <strong>Внимание! Удаление затронет другие данные:</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach (var w in Model.Warnings)
+                        {
+                            <li>@w</li>
+                        }
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">Связанных данных нет — удаление затронет только эту запись.</div>
+            }
+
+            <p class="text-muted small">Это действие нельзя отменить.</p>
+
+            <form asp-controller="@Model.PostController" asp-action="@Model.PostAction" method="post" class="d-flex gap-2">
+                <input type="hidden" name="id" value="@Model.Id" />
+                @if (!string.IsNullOrEmpty(Model.ReturnDate))
+                {
+                    <input type="hidden" name="returnDate" value="@Model.ReturnDate" />
+                }
+                <button type="submit" class="btn btn-danger">Да, удалить</button>
+                <a class="btn btn-outline-secondary" href="@Model.CancelUrl">Отмена</a>
+            </form>
+        }
+    </div>
+</div>

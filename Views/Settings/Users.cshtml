@@ -1,0 +1,55 @@
+@model List<User>
+@{
+    ViewData["Title"] = "Пользователи";
+    ViewData["Tab"] = "users";
+    var currentId = ViewBag.CurrentUserId as string;
+}
+<partial name="_SettingsTabs" />
+
+<div class="table-responsive">
+    <table class="table align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>ФИО</th><th>Email</th><th>Статус</th><th>Новый пароль</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                var isMe = u.Id == currentId;
+                <tr>
+                    <td>@u.FullName @if (isMe) { <span class="badge text-bg-info">это вы</span> }</td>
+                    <td>@u.Email</td>
+                    <td>
+                        @if (u.IsActive) { <span class="badge text-bg-success">Активен</span> }
+                        else { <span class="badge text-bg-secondary">Заблокирован</span> }
+                    </td>
+                    <td>
+                        <form asp-action="ResetPassword" method="post" class="d-flex gap-1">
+                            <input type="hidden" name="id" value="@u.Id" />
+                            <input type="password" name="password" class="form-control form-control-sm" placeholder="Не короче 6 символов" autocomplete="new-password" />
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Сменить</button>
+                        </form>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        @if (!isMe)
+                        {
+                            <form asp-action="ToggleUser" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">@(u.IsActive ? "Заблокировать" : "Разблокировать")</button>
+                            </form>
+                            <form asp-action="DeleteUser" method="post" class="d-inline" onsubmit="return confirm('Удалить пользователя?');">
+                                <input type="hidden" name="id" value="@u.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Удалить</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mt-4">Добавить пользователя</h2>
+<form asp-action="AddUser" method="post" class="card card-body" style="max-width: 560px">
+    <div class="mb-3"><label class="form-label">ФИО</label><input name="fullName" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Электронная почта (логин)</label><input name="email" type="email" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Пароль</label><input name="password" type="password" class="form-control" autocomplete="new-password" /></div>
+    <div><button type="submit" class="btn btn-primary">Добавить</button></div>
+</form>

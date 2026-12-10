@@ -1,0 +1,28 @@
+@model List<Client>
+@{
+    ViewData["Title"] = "Клиенты";
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Клиенты</h1>
+    <form method="get" asp-action="Index" class="d-flex gap-2">
+        <input type="text" name="q" value="@ViewBag.Query" class="form-control" placeholder="Поиск по ФИО или телефону" />
+        <button class="btn btn-outline-secondary" type="submit">Найти</button>
+    </form>
+    <a class="btn btn-primary" asp-action="Create">+ Новый клиент</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Клиентов не найдено.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var client in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <partial name="_ClientCard" model="client" />
+            </div>
+        }
+    </div>
+}

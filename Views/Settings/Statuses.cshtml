@@ -1,0 +1,52 @@
+@model List<Status>
+@{
+    ViewData["Title"] = "Статусы";
+    ViewData["Tab"] = "statuses";
+}
+<partial name="_SettingsTabs" />
+
+<p class="text-muted">
+    Статус по умолчанию получают все новые записи. Названия статусов можно менять. Удалить можно только статус,
+    который не используется в записях и не является статусом по умолчанию.
+</p>
+
+<div class="table-responsive">
+    <table class="table align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>Название</th><th>По умолчанию</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                var formId = "status-" + s.Id;
+                <tr>
+                    <td><input name="name" value="@s.Name" class="form-control form-control-sm" form="@formId" /></td>
+                    <td>
+                        @if (s.IsDefault)
+                        {
+                            <span class="badge text-bg-primary">По умолчанию</span>
+                        }
+                        else if (!s.IsCancelled)
+                        {
+                            <form asp-action="SetDefaultStatus" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@s.Id" />
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">Сделать основным</button>
+                            </form>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <form id="@formId" asp-action="UpdateStatus" method="post" class="d-inline">
+                            <input type="hidden" name="id" value="@s.Id" />
+                            <button type="submit" class="btn btn-sm btn-primary">Сохранить</button>
+                        </form>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="DeleteStatus" asp-route-id="@s.Id">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h5 mt-4">Добавить статус</h2>
+<form asp-action="AddStatus" method="post" class="d-flex gap-2" style="max-width: 480px">
+    <input name="name" class="form-control" placeholder="Название статуса" />
+    <button type="submit" class="btn btn-primary">Добавить</button>
+</form>

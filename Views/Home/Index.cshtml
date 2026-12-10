@@ -1,0 +1,62 @@
+@model CalendarVm
+@{
+    ViewData["Title"] = "Календарь";
+    var monthTitle = System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(Model.Month.ToString("MMMM yyyy"));
+    var weekDays = new[] { "Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс" };
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">@monthTitle</h1>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-month="@Model.PrevMonth" title="Предыдущий месяц">←</a>
+    <form method="get" asp-action="Index" class="d-inline">
+        <input type="month" name="month" value="@Model.Month.ToString("yyyy-MM")" class="form-control" onchange="this.form.submit()" />
+    </form>
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-month="@Model.NextMonth" title="Следующий месяц">→</a>
+    <a class="btn btn-outline-secondary" asp-action="Index">Сегодня</a>
+    <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create">+ Новая запись</a>
+</div>
+
+<p class="text-muted small mb-2">
+    Нажмите на день, чтобы открыть расписание. При наведении на день показывается список записей.
+</p>
+
+<div class="table-responsive">
+    <table class="table table-bordered calendar bg-white shadow-sm mb-0">
+        <thead class="table-light">
+            <tr>
+                @foreach (var wd in weekDays)
+                {
+                    <th class="text-center">@wd</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var week in Model.Weeks)
+            {
+                <tr>
+                    @foreach (var day in week)
+                    {
+                        <td class="cal-cell @(day.InMonth ? "" : "cal-out") @(day.IsToday ? "cal-today" : "")">
+                            <a class="cal-link" asp-action="Day" asp-route-date="@day.Date.ToString("yyyy-MM-dd")" title="@day.Tooltip">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <span class="cal-num">@day.Date.Day</span>
+                                    @if (day.Total > 0)
+                                    {
+                                        <span class="badge rounded-pill @(day.ActiveCount > 0 ? "text-bg-primary" : "text-bg-secondary")">@day.Total</span>
+                                    }
+                                </div>
+                                @foreach (var item in day.Preview)
+                                {
+                                    <div class="cal-item text-truncate">@item</div>
+                                }
+                                @if (day.MoreCount > 0)
+                                {
+                                    <div class="cal-item text-muted">и ещё @day.MoreCount</div>
+                                }
+                            </a>
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

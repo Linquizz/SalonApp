@@ -1,0 +1,55 @@
+@model Master
+@{
+    var isNew = string.IsNullOrEmpty(Model.Id);
+    ViewData["Title"] = isNew ? "Новый мастер" : "Редактирование мастера";
+    var specialties = (List<Specialty>)ViewBag.Specialties;
+    var selected = Model.SpecialtyIds ?? new List<string>();
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+
+@if (!specialties.Any())
+{
+    <div class="alert alert-warning">
+        Справочник специальностей пуст. Сначала <a asp-controller="Settings" asp-action="Specialties">добавьте специальность</a>.
+    </div>
+}
+
+<form asp-action="@(isNew ? "Create" : "Edit")" method="post" class="card card-body" style="max-width: 720px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="LastName" class="form-label"></label>
+            <input asp-for="LastName" class="form-control" />
+            <span asp-validation-for="LastName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="FirstName" class="form-label"></label>
+            <input asp-for="FirstName" class="form-control" />
+            <span asp-validation-for="FirstName" class="text-danger"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label asp-for="MiddleName" class="form-label"></label>
+            <input asp-for="MiddleName" class="form-control" />
+            <span asp-validation-for="MiddleName" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Специальности (можно выбрать несколько)</label>
+        @foreach (var s in specialties)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SpecialtyIds" value="@s.Id" id="spec-@s.Id" checked="@(selected.Contains(s.Id))" />
+                <label class="form-check-label" for="spec-@s.Id">@s.Name</label>
+            </div>
+        }
+        @Html.ValidationMessage("SpecialtyIds", new { @class = "text-danger" })
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Отмена</a>
+    </div>
+</form>

@@ -1,0 +1,33 @@
+@model List<MasterRowVm>
+@{
+    ViewData["Title"] = "Мастера";
+}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Мастера</h1>
+    <a class="btn btn-outline-secondary" asp-controller="Settings" asp-action="Specialties">Специальности</a>
+    <a class="btn btn-primary" asp-action="Create">+ Новый мастер</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Мастеров пока нет.</div>
+}
+else
+{
+    <table class="table table-hover align-middle bg-white shadow-sm">
+        <thead class="table-light"><tr><th>ФИО</th><th>Специальности</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var row in Model)
+            {
+                <tr>
+                    <td>@row.Master.FullName</td>
+                    <td>@row.SpecialtyNames</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@row.Master.Id">Изменить</a>
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@row.Master.Id">Удалить</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

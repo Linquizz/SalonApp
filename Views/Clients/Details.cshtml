@@ -1,0 +1,95 @@
+@model ClientDetailsVm
+@{
+    ViewData["Title"] = Model.Client.FullName;
+}
+<div class="d-flex align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto">Карточка клиента</h1>
+    <a class="btn btn-outline-secondary" asp-action="Index">← К списку</a>
+</div>
+
+<div class="row g-4 align-items-start">
+    <div class="col-lg-5">
+        <partial name="_ClientCard" model="Model.Client" />
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-clientId="@Model.Client.Id">+ Записать</a>
+            <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Client.Id">Редактировать</a>
+            <a class="btn btn-outline-danger ms-auto" asp-action="Delete" asp-route-id="@Model.Client.Id">Удалить</a>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-body">
+                <h2 class="h6">Напоминания в Telegram</h2>
+                @if (Model.Client.TelegramChatId.HasValue)
+                {
+                    <p class="text-success mb-2">Клиент подключил бота — напоминания будут приходить. Ссылку и QR-код можно использовать повторно.</p>
+                }
+                else
+                {
+                    <p class="text-muted mb-2">Чтобы клиент получал напоминания, покажите ему QR-код или передайте ссылку. Он откроет её в Telegram и нажмёт «Старт».</p>
+                }
+
+                @if (Model.BotLink == null)
+                {
+                    <div class="alert alert-warning mb-0">Бот не настроен: укажите Telegram:BotUsername и Telegram:BotToken (см. doc/README.md).</div>
+                }
+                else
+                {
+                    <div class="text-center my-3">
+                        <img src="@Model.QrDataUri" alt="QR-код для подключения Telegram" class="qr-image" />
+                        <div class="mt-2">
+                            <a class="btn btn-sm btn-outline-secondary" href="@Model.QrDataUri" download="qr-telegram-@(Model.Client.Id).png">Скачать QR-код</a>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <input id="botLink" class="form-control form-control-sm" readonly value="@Model.BotLink" />
+                        <button type="button" class="btn btn-sm btn-outline-secondary" id="copyBotLink">Копировать</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <h2 class="h5">Записи клиента</h2>
+        @if (!Model.Appointments.Any())
+        {
+            <div class="alert alert-info">Записей пока нет.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle bg-white shadow-sm">
+                    <thead class="table-light">
+                        <tr><th>Дата и время</th><th>Мастер</th><th>Работа</th><th>Статус</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.Appointments)
+                        {
+                            <tr class="@(r.IsCancelled ? "text-muted" : "")">
+                                <td class="text-nowrap">@r.Appointment.Start.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@r.MasterName</td>
+                                <td>@r.WorkName</td>
+                                <td>@r.StatusName</td>
+                                <td><a asp-controller="Appointments" asp-action="Edit" asp-route-id="@r.Appointment.Id">Открыть</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const copyBtn = document.getElementById('copyBotLink');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', async () => {
+                const input = document.getElementById('botLink');
+                input.select();
+                try { await navigator.clipboard.writeText(input.value); copyBtn.textContent = 'Скопировано'; }
+                catch { document.execCommand('copy'); copyBtn.textContent = 'Скопировано'; }
+            });
+        }
+    </script>
+}

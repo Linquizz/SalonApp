@@ -1,0 +1,46 @@
+@model ScheduleVm
+@{
+    ViewData["Title"] = "Расписание";
+    var iso = Model.Date.ToString("yyyy-MM-dd");
+    var prev = Model.Date.AddDays(-1).ToString("yyyy-MM-dd");
+    var next = Model.Date.AddDays(1).ToString("yyyy-MM-dd");
+}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a class="btn btn-outline-secondary" asp-action="Index" asp-route-month="@Model.Date.ToString("yyyy-MM")">← К календарю</a>
+    <h1 class="h3 mb-0 me-auto ms-2">@Model.Date.ToString("dd.MM.yyyy") <small class="text-muted">@Model.Date.ToString("dddd")</small></h1>
+    <a class="btn btn-outline-secondary" asp-action="Day" asp-route-date="@prev" title="Предыдущий день">←</a>
+    <form method="get" asp-action="Day" class="d-inline">
+        <input type="date" name="date" value="@iso" class="form-control" onchange="this.form.submit()" />
+    </form>
+    <a class="btn btn-outline-secondary" asp-action="Day" asp-route-date="@next" title="Следующий день">→</a>
+    <a class="btn btn-outline-secondary" asp-action="Day">Сегодня</a>
+    <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-date="@iso">+ Новая запись</a>
+</div>
+
+@if (!Model.Rows.Any())
+{
+    <div class="alert alert-info">На эту дату записей нет.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle bg-white shadow-sm">
+            <thead class="table-light">
+                <tr>
+                    <th>Время</th>
+                    <th>Клиент</th>
+                    <th>Мастер</th>
+                    <th>Вид работы</th>
+                    <th>Статус</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <partial name="_AppointmentRow" model="row" />
+                }
+            </tbody>
+        </table>
+    </div>
+}

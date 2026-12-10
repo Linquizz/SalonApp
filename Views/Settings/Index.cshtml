@@ -1,0 +1,44 @@
+@model SettingsPageVm
+@{
+    ViewData["Title"] = "Настройки";
+    ViewData["Tab"] = "notifications";
+    var botText = string.IsNullOrEmpty(Model.BotUsername) ? "" : " (@" + Model.BotUsername + ")";
+}
+<partial name="_SettingsTabs" />
+
+@if (!Model.TelegramConfigured)
+{
+    <div class="alert alert-warning">
+        Telegram-бот не настроен: не задан <code>Telegram:BotToken</code>. Напоминания отправляться не будут.
+        Как создать бота — в файле doc/README.md.
+    </div>
+}
+else
+{
+    <div class="alert alert-success">Telegram-бот подключён<span>@botText</span>.</div>
+}
+
+<form asp-action="Index" method="post" class="card card-body" style="max-width: 560px">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label" for="RemindBeforeMinutes">Напоминать за (минут до записи)</label>
+        <input type="number" id="RemindBeforeMinutes" name="RemindBeforeMinutes" class="form-control" min="1" max="10080"
+               value="@Model.Settings.RemindBeforeMinutes" />
+        <div class="form-text">По умолчанию — 60 минут (за час до записи).</div>
+        @Html.ValidationMessage("RemindBeforeMinutes", new { @class = "text-danger" })
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" for="Channel">Канал уведомлений</label>
+        <select id="Channel" name="Channel" class="form-select">
+            @foreach (var ch in Model.Channels)
+            {
+                <option value="@ch" selected="@(ch == Model.Settings.Channel)">@ch</option>
+            }
+        </select>
+        @Html.ValidationMessage("Channel", new { @class = "text-danger" })
+    </div>
+
+    <div><button type="submit" class="btn btn-primary">Сохранить</button></div>
+</form>
